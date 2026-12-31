@@ -64,12 +64,13 @@ async function load(): Promise<void> {
   const { data, error } = await supabase.rpc('get_past_rounds');
   $('#winners-loading').hidden = true;
   if (error) {
-    $('#winners-empty').textContent = 'Could not load past rounds. Please refresh.';
-    $('#winners-empty').hidden = false;
+    $('#winners-none-title').textContent = "Couldn't load past rounds";
+    $('#winners-empty').textContent = 'Something went wrong. Please refresh the page.';
+    $('#winners-none').hidden = false;
     return;
   }
   const rounds = data as PastRound[];
-  $('#winners-empty').hidden = rounds.length > 0;
+  $('#winners-none').hidden = rounds.length > 0;
   list.replaceChildren(...rounds.map(card));
 }
 

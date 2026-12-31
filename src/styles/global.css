@@ -1613,3 +1613,15 @@ html { scroll-behavior: smooth; }
     .preview-toggle { order: 2; margin-left: auto; }
     .preview-toggle button { padding: 4px 8px; font-size: 11px; }
 }
+
+/* ---------- Winners page ---------- */
+.winners-main {
+    display: grid;
+    gap: 16px;
+    margin-top: -48px; /* overlaps the navy band, like /play */
+    position: relative;
+}
+
+.winners-main md-linear-progress { border-radius: 4px; }
+.empty-icon md-icon { --md-icon-size: 40px; }
+@media (max-width: 640px) { .empty-icon md-icon { --md-icon-size: 32px; } }

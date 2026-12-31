@@ -10,6 +10,8 @@ vertical: true
 # To self-host (no YouTube title or channel shown), put the MP4 in
 # public/story/ and set videoSrc to its path. It replaces the YouTube embed.
 videoSrc: "/story/wendel-clark.mp4"
+# Still shown before the video plays (a frame from the video, at 14s).
+videoPoster: "/story/wendel-clark-poster.jpg"
 ---
 
 <!--

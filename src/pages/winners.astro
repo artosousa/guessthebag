@@ -2,11 +2,31 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Past winners | Guess how many">
-  <section class="container stack" style="padding-block:32px">
-    <h1 class="md-typescale-headline-large">Past winners</h1>
-    <p class="muted">Every bag, the real count and who got closest without going over.</p>
-    <md-linear-progress id="winners-loading" indeterminate></md-linear-progress>
-    <p id="winners-empty" class="muted" hidden>No rounds have been revealed yet. Check back after the first bag.</p>
+  <!-- Same compact navy band as /play -->
+  <header class="play-band">
+    <div class="container play-band-inner">
+      <span class="band-chip">Past winners</span>
+      <h1 class="band-title">Every bag, the real count, and who got closest.</h1>
+    </div>
+  </header>
+
+  <section class="container winners-main" aria-label="Past rounds">
+    <md-linear-progress id="winners-loading" indeterminate aria-label="Loading past rounds"></md-linear-progress>
+
+    <!-- No revealed rounds yet (or they couldn't load): same card as /play's empty state -->
+    <div class="empty-card" id="winners-none" hidden>
+      <span class="empty-icon" aria-hidden="true">
+        <md-icon>emoji_events</md-icon>
+      </span>
+      <div class="empty-text">
+        <h2 class="empty-title" id="winners-none-title">No winners yet</h2>
+        <p id="winners-empty">No rounds have been revealed yet. Check back after the first bag, or <a href="/play">pick your number</a> now.</p>
+      </div>
+      <md-outlined-button class="empty-cta" href="/play" trailing-icon>
+        <md-icon slot="icon">arrow_forward</md-icon>Play Now
+      </md-outlined-button>
+    </div>
+
     <div class="winners" id="winners"></div>
   </section>
 
