@@ -337,7 +337,20 @@ grant execute on function public.get_past_rounds()  to anon, authenticated;
 grant execute on function public.is_admin()         to anon, authenticated;
 
 -- ---------------------------------------------------------------------
--- 8. Storage bucket for the weekly bag photo
+-- 8. Table privileges
+-- New Supabase projects don't grant table access to anon or
+-- authenticated automatically. RLS still decides which rows each role
+-- sees; these grants only let the roles reach the tables at all.
+-- anon gets rounds only: secrets and guesses are refused outright.
+-- Safe to run more than once.
+-- ---------------------------------------------------------------------
+grant select on public.rounds to anon, authenticated;
+grant insert, update, delete on public.rounds to authenticated;
+grant select, insert, update, delete on public.round_secrets to authenticated;
+grant select, delete on public.guesses to authenticated;
+
+-- ---------------------------------------------------------------------
+-- 9. Storage bucket for the weekly bag photo
 -- ---------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('bag-photos', 'bag-photos', true, 10485760,

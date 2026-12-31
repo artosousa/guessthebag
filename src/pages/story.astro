@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { Content, frontmatter } from '../story/marcus.md';
+
+const { title, youtubeId, videoTitle } = frontmatter as {
+  title: string;
+  youtubeId: string;
+  videoTitle: string;
+};
+---
+<Base title={`${title} | Guess the Bag`} description="The story behind the bag, and a message from Wendel Clark.">
+  <article class="container story">
+    <h1 class="md-typescale-display-small">{title}</h1>
+
+    <figure class="card video">
+      <div class="video-frame">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`}
+          title={videoTitle}
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <figcaption class="muted">{videoTitle}</figcaption>
+    </figure>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <div>
+      <md-filled-button href="/"><md-icon slot="icon">pets</md-icon>Pick your number</md-filled-button>
+    </div>
+  </article>
+</Base>

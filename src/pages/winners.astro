@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Past winners | Guess the Bag">
+  <section class="container stack" style="padding-block:32px">
+    <h1 class="md-typescale-headline-large">Past winners</h1>
+    <p class="muted">Every bag, the real count and who got closest without going over.</p>
+    <md-linear-progress id="winners-loading" indeterminate></md-linear-progress>
+    <p id="winners-empty" class="muted" hidden>No rounds have been revealed yet. Check back after the first bag.</p>
+    <div class="winners" id="winners"></div>
+  </section>
+
+  <script>
+    import '../scripts/winners';
+  </script>
+</Base>
