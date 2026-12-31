@@ -1,0 +1,88 @@
+---
+import '../styles/theme.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+}
+
+const {
+  title,
+  description = "Guess how many stuffed animals are in Marcus's bag. One number each, 1 to 100. Closest without going over wins.",
+  image = '/og.jpg',
+} = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(image, Astro.site).href;
+
+const nav = [
+  { href: '/', label: 'Play' },
+  { href: '/story', label: "Marcus's story" },
+  { href: '/winners', label: 'Winners' },
+  { href: '/rules', label: 'Rules' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap"
+    />
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="app-bar">
+      <div class="container">
+        <a class="brand" href="/">
+          <md-icon aria-hidden="true">pets</md-icon>
+          Guess the Bag
+        </a>
+        <nav aria-label="Main">
+          {nav.map((item) =>
+            item.href === path ? (
+              <md-filled-tonal-button href={item.href} aria-current="page">{item.label}</md-filled-tonal-button>
+            ) : (
+              <md-text-button href={item.href}>{item.label}</md-text-button>
+            )
+          )}
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>Made for Marcus by the Monday night crew. Prizes courtesy of MLSE.</p>
+      </div>
+    </footer>
+
+    <div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+
+    <script>
+      import '../lib/material';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Admin | Guess the Bag">
+  <meta slot="head" name="robots" content="noindex" />
+
+  <section class="container admin">
+    <h1 class="md-typescale-headline-large">Admin</h1>
+
+    <md-linear-progress id="view-loading" indeterminate></md-linear-progress>
+
+    <!-- Signed out -->
+    <form id="login-form" class="card stack narrow" hidden>
+      <h2 class="md-typescale-title-large">Sign in</h2>
+      <p class="muted">We'll email you a one-time sign-in link. Only admin accounts can sign in.</p>
+      <md-outlined-text-field id="login-email" name="email" type="email" label="Admin email" required autocomplete="email"></md-outlined-text-field>
+      <md-filled-button type="submit"><md-icon slot="icon">mail</md-icon>Email me a link</md-filled-button>
+      <p id="login-msg" role="status"></p>
+    </form>
+
+    <!-- Signed in but not an admin -->
+    <div id="view-denied" class="card stack narrow" hidden>
+      <p>Signed in as <strong id="denied-email"></strong>, but this account isn't an admin.</p>
+      <md-outlined-button id="denied-signout">Sign out</md-outlined-button>
+    </div>
+
+    <!-- Admin dashboard -->
+    <div id="view-dashboard" class="stack" hidden>
+      <div class="admin-bar">
+        <span class="muted">Signed in as <strong id="admin-email"></strong></span>
+        <md-text-button id="signout">Sign out</md-text-button>
+      </div>
+
+      <section class="card" aria-labelledby="current-title">
+        <h2 class="md-typescale-title-large" id="current-title" style="margin-bottom:16px">Current round</h2>
+        <p id="current-empty" class="muted" hidden>No rounds yet. Create the first one below.</p>
+
+        <div id="current-body" hidden>
+          <div class="current-grid">
+            <img id="cur-photo" alt="This round's bag photo" />
+            <dl class="facts">
+              <dt>Title</dt><dd id="cur-title"></dd>
+              <dt>Prize</dt><dd id="cur-prize"></dd>
+              <dt>Closes</dt><dd id="cur-closes"></dd>
+              <dt>Status</dt><dd id="cur-status"></dd>
+              <dt>Secret count</dt><dd id="cur-answer"></dd>
+              <dt>Entries</dt><dd id="cur-entries"></dd>
+            </dl>
+          </div>
+
+          <div class="actions">
+            <md-outlined-button id="btn-close"><md-icon slot="icon">lock</md-icon>Close guessing now</md-outlined-button>
+            <md-filled-button id="btn-reveal"><md-icon slot="icon">celebration</md-icon>Reveal &amp; pick winner</md-filled-button>
+            <md-text-button id="btn-csv"><md-icon slot="icon">download</md-icon>Export CSV</md-text-button>
+          </div>
+
+          <div id="winner-box" class="card winner-box" hidden></div>
+
+          <div class="table-wrap">
+            <table class="guesses">
+              <thead>
+                <tr><th>#</th><th>Name</th><th>Email</th><th>Entered</th><th><span class="visually-hidden">Remove</span></th></tr>
+              </thead>
+              <tbody id="guess-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <form id="create-form" class="card stack" aria-labelledby="create-title">
+        <h2 class="md-typescale-title-large" id="create-title">Start a new round</h2>
+        <div class="form-grid">
+          <md-outlined-text-field name="title" label="Round title" required maxlength="80" placeholder="Week of December 14"></md-outlined-text-field>
+          <md-outlined-text-field name="answer" label="Secret count (1–100)" type="number" min="1" max="100" required supporting-text="Never shown until you reveal"></md-outlined-text-field>
+          <md-outlined-text-field class="full" name="prize" label="Prize" required maxlength="200" placeholder="Signed Maple Leafs puck"></md-outlined-text-field>
+          <md-outlined-text-field id="closes-at" name="closesAt" label="Guessing closes" type="datetime-local" required></md-outlined-text-field>
+          <label class="file-field">
+            <span>Bag photo (JPEG, PNG or WebP)</span>
+            <input id="photo-input" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required />
+          </label>
+        </div>
+        <img id="photo-preview" class="photo-preview" alt="Preview of the selected photo" hidden />
+        <md-filled-button id="create-submit" type="submit"><md-icon slot="icon">add</md-icon>Create round</md-filled-button>
+        <p id="create-msg" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Reusable confirmation dialog -->
+  <md-dialog id="confirm-dialog">
+    <div slot="headline" id="confirm-headline"></div>
+    <form slot="content" id="confirm-form" method="dialog">
+      <p id="confirm-body"></p>
+    </form>
+    <div slot="actions">
+      <md-text-button form="confirm-form" value="cancel">Cancel</md-text-button>
+      <md-filled-button form="confirm-form" value="ok" id="confirm-ok">Confirm</md-filled-button>
+    </div>
+  </md-dialog>
+
+  <script>
+    import '../scripts/admin';
+  </script>
+</Base>

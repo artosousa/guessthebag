@@ -1,16 +1,106 @@
 ---
+import Base from '../layouts/Base.astro';
 ---
+<Base title="Guess the Bag | How many are in Marcus's bag?">
+  <!-- Cloudflare Turnstile. render=explicit: we render it ourselves when the dialog opens. -->
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+  <section class="container hero" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <p class="md-typescale-title-medium round-label" id="round-title">Loading this week's bag…</p>
+      <h1 class="md-typescale-display-small" id="hero-title">How many stuffed animals are in Marcus's bag?</h1>
+      <p class="md-typescale-body-large">
+        Pick a number from 1 to 100. Once a number is taken, nobody else can have it.
+        Closest <strong>without going over</strong> wins this week's prize.
+      </p>
+
+      <div class="card prize">
+        <md-icon aria-hidden="true">emoji_events</md-icon>
+        <div>
+          <span class="md-typescale-label-large">This week's prize</span>
+          <strong class="md-typescale-title-large" id="round-prize">…</strong>
+          <span class="md-typescale-body-small">Courtesy of MLSE</span>
+        </div>
+      </div>
+
+      <p class="md-typescale-title-medium countdown" id="countdown" aria-live="polite"></p>
+      <div class="card result" id="result" hidden></div>
+    </div>
+
+    <div class="card hero-photo">
+      <img id="round-photo" alt="This week's bag of stuffed animals" hidden />
+      <md-circular-progress id="photo-loading" indeterminate aria-label="Loading photo"></md-circular-progress>
+    </div>
+  </section>
+
+  <section class="container" id="board-section" aria-labelledby="board-title">
+    <div class="board-head">
+      <h2 class="md-typescale-headline-small" id="board-title">Pick your number</h2>
+      <p class="md-typescale-body-medium muted" id="board-stats"></p>
+    </div>
+    <div class="legend muted" aria-hidden="true">
+      <span><i class="swatch"></i>Open</span>
+      <span><i class="swatch taken"></i>Taken</span>
+      <span><i class="swatch winner"></i>Winner</span>
+    </div>
+    <div class="grid" id="grid" role="group" aria-label="Numbers 1 to 100" style="margin-top:12px"></div>
+  </section>
+
+  <section class="container" id="no-round" hidden>
+    <div class="card stack">
+      <h2 class="md-typescale-headline-small">No bag this week yet</h2>
+      <p>The next round opens after Monday's game. Check back soon, or read <a href="/story">Marcus's story</a>.</p>
+    </div>
+  </section>
+
+  <!-- Reserve dialog -->
+  <md-dialog id="reserve-dialog" aria-label="Reserve a number">
+    <div slot="headline">Reserve #<span id="dialog-number"></span></div>
+    <form slot="content" id="reserve-form" class="dialog-form">
+      <p class="md-typescale-body-medium">Your number is locked in the moment you press Reserve.</p>
+      <md-outlined-text-field
+        id="first-name" name="firstName" label="First name"
+        required maxlength="40" autocomplete="given-name"></md-outlined-text-field>
+      <md-outlined-text-field
+        id="email" name="email" label="Email" type="email"
+        required autocomplete="email"
+        supporting-text="Only used to contact you if you win."></md-outlined-text-field>
+      <label class="consent">
+        <md-checkbox id="consent" name="consent" required touch-target="wrapper"></md-checkbox>
+        <span>I agree to be emailed if I win. My email won't be shown or shared.</span>
+      </label>
+      <div class="hp" aria-hidden="true">
+        <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+      <div id="turnstile"></div>
+      <p class="form-error md-typescale-body-medium" id="form-error" role="alert" hidden></p>
+    </form>
+    <div slot="actions">
+      <md-text-button id="reserve-cancel" type="button">Cancel</md-text-button>
+      <md-filled-button id="reserve-submit" form="reserve-form" type="submit">Reserve</md-filled-button>
+    </div>
+  </md-dialog>
+
+  <!-- Success dialog -->
+  <md-dialog id="success-dialog" aria-label="You're in">
+    <md-icon slot="icon" aria-hidden="true">celebration</md-icon>
+    <div slot="headline">You're in with #<span id="success-number"></span>!</div>
+    <div slot="content">
+      <p>Good luck. The real count is revealed here after guessing closes. Send the link to the guys so Marcus gets a full board.</p>
+      <div class="share-row">
+        <md-outlined-button id="share-native" hidden><md-icon slot="icon">share</md-icon>Share</md-outlined-button>
+        <md-outlined-button id="share-copy"><md-icon slot="icon">link</md-icon>Copy link</md-outlined-button>
+        <md-outlined-button id="share-sms"><md-icon slot="icon">sms</md-icon>Text</md-outlined-button>
+        <md-outlined-button id="share-whatsapp" target="_blank"><md-icon slot="icon">chat</md-icon>WhatsApp</md-outlined-button>
+        <md-outlined-button id="share-facebook" target="_blank"><md-icon slot="icon">public</md-icon>Facebook</md-outlined-button>
+      </div>
+    </div>
+    <div slot="actions">
+      <md-text-button id="success-close">Done</md-text-button>
+    </div>
+  </md-dialog>
+
+  <script>
+    import '../scripts/home';
+  </script>
+</Base>
