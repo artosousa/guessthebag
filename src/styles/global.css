@@ -133,10 +133,49 @@ md-checkbox:not(:defined) {
     scrollbar-width: none;
 }
 
-@media (max-width: 640px) {
+/* Hamburger: hidden on wide screens */
+.menu-toggle { display: none; }
+
+@media (max-width: 760px) {
+    .app-bar .container { flex-wrap: nowrap; }
+    .menu-toggle { display: inline-flex; flex: none; }
+
+    /* The nav drops down under the bar */
     .app-bar nav {
-        width: 100%;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 12px var(--gutter) 16px;
+        background: var(--md-sys-color-surface);
+        border-bottom: 4px solid var(--md-sys-color-primary);
+        box-shadow: 0 12px 24px rgb(0 32 91 / 0.12);
+        overflow: visible;
     }
+
+    .app-bar.menu-open nav { display: flex; }
+
+    .app-bar nav > * {
+        width: 100%;
+        --md-text-button-container-height: 48px;
+        --md-filled-tonal-button-container-height: 48px;
+        --md-filled-button-container-height: 48px;
+    }
+
+    .app-bar nav md-text-button,
+    .app-bar nav md-filled-tonal-button { justify-content: flex-start; }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+    .app-bar.menu-open nav { animation: menu-drop 160ms ease-out; }
+}
+
+@keyframes menu-drop {
+    from { opacity: 0; transform: translateY(-6px); }
 }
 
 /* ---------- Footer ---------- */
@@ -1495,4 +1534,82 @@ html { scroll-behavior: smooth; }
     --md-filled-button-trailing-space: 14px;
     --md-filled-button-icon-size: 18px;
     flex: none;
+}
+
+/* ---------- Play: no round yet ---------- */
+.empty-wrap {
+    margin-top: -48px; /* overlaps the navy band, like the board */
+    position: relative;
+}
+
+.empty-card {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 3vw, 28px);
+    padding: clamp(20px, 3vw, 32px);
+    border-radius: 20px;
+    background: var(--md-sys-color-surface);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    box-shadow: var(--gtb-shadow);
+}
+
+.empty-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    color: var(--gtb-blue);
+    box-shadow: inset 0 -3px 0 var(--md-sys-color-primary-container);
+}
+
+.empty-text {
+    flex: 1;
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.empty-title {
+    font-size: clamp(22px, 2.6vw, 26px);
+    font-weight: 800;
+    color: var(--md-sys-color-primary);
+}
+
+.empty-text a {
+    color: var(--gtb-blue);
+    font-weight: 600;
+    text-underline-offset: 3px;
+}
+
+.empty-cta {
+    flex: none;
+    --md-outlined-button-container-shape: 999px;
+    --md-outlined-button-outline-color: var(--md-sys-color-outline-variant);
+    --md-outlined-button-label-text-color: var(--md-sys-color-primary);
+    --md-outlined-button-icon-color: var(--md-sys-color-primary);
+    --md-outlined-button-hover-label-text-color: var(--gtb-blue);
+    --md-outlined-button-hover-icon-color: var(--gtb-blue);
+    --md-outlined-button-hover-state-layer-color: var(--gtb-blue);
+    --md-outlined-button-label-text-weight: 600;
+    background: #ffffff;
+    border-radius: 999px;
+}
+
+@media (max-width: 640px) {
+    .empty-card { flex-direction: column; align-items: flex-start; }
+    .empty-icon { width: 64px; height: 64px; border-radius: 16px; }
+    .empty-icon svg { width: 32px; height: 32px; }
+    .empty-cta { align-self: stretch; }
+}
+
+/* Phones: keep the menu button at the far right; shrink the dev-only preview toggle */
+@media (max-width: 760px) {
+    .menu-toggle { order: 3; }
+    .preview-toggle { order: 2; margin-left: auto; }
+    .preview-toggle button { padding: 4px 8px; font-size: 11px; }
 }

@@ -46,7 +46,7 @@ let selected: number | null = null;
 let turnstileId: string | null = null;
 let submitting = false;
 /** Dev-only preview of a state with sample data. 'live' shows the real round. */
-type Preview = 'live' | 'open' | 'closed';
+type Preview = 'live' | 'open' | 'closed' | 'none';
 let preview: Preview = 'live';
 /** The round we've already celebrated on this page load, so 15-second refreshes don't re-fire. */
 let celebratedRound: number | null = null;
@@ -459,6 +459,12 @@ function setPreview(next: Preview): void {
     void refresh();
     return;
   }
+  if (next === 'none') {
+    round = null;
+    board = new Map();
+    render();
+    return;
+  }
   const base: Round = {
     id: -1,
     title: 'Round # 1',
@@ -478,7 +484,7 @@ function setPreview(next: Preview): void {
 
 // Dev only: /play?preview=open or ?preview=closed opens straight into a state.
 const previewParam = new URLSearchParams(location.search).get('preview');
-const startPreview = document.querySelector('#preview-toggle') && (previewParam === 'open' || previewParam === 'closed')
+const startPreview = document.querySelector('#preview-toggle') && (previewParam === 'open' || previewParam === 'closed' || previewParam === 'none')
   ? (previewParam as Preview)
   : null;
 

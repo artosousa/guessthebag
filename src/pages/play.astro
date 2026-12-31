@@ -14,6 +14,7 @@ const preview = import.meta.env.DEV;
       <button type="button" data-preview="live" aria-pressed="true">Live</button>
       <button type="button" data-preview="open" aria-pressed="false">In progress</button>
       <button type="button" data-preview="closed" aria-pressed="false">Round closed</button>
+      <button type="button" data-preview="none" aria-pressed="false">No round</button>
     </div>
   )}
 
@@ -99,10 +100,25 @@ const preview = import.meta.env.DEV;
     </div>
   </section>
 
-  <section class="container" id="no-round" hidden>
-    <div class="card stack">
-      <h2 class="md-typescale-headline-small">No bag this week yet</h2>
-      <p>The next round opens after Monday's game. Check back soon, or read <a href="/story">Marcus's story</a>.</p>
+  <!-- No round yet: one calm card where the board would be -->
+  <section class="container empty-wrap" id="no-round" aria-labelledby="no-round-title" hidden>
+    <div class="empty-card">
+      <span class="empty-icon" aria-hidden="true">
+        <!-- Minimal duffel bag -->
+        <svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 17v-3a7 7 0 0 1 14 0v3" />
+          <rect x="6" y="17" width="36" height="22" rx="9" />
+          <path d="M15 17v22M33 17v22" opacity="0.45" />
+          <path d="M21 25h6" />
+        </svg>
+      </span>
+      <div class="empty-text">
+        <h2 class="empty-title" id="no-round-title">No bag this week yet</h2>
+        <p>The next round opens after Monday's game. Check back soon, or read <a href="/story">Marcus's story</a>.</p>
+      </div>
+      <md-outlined-button class="empty-cta" href="/story" trailing-icon>
+        <md-icon slot="icon">arrow_forward</md-icon>Read Marcus's story
+      </md-outlined-button>
     </div>
   </section>
 

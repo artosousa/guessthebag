@@ -57,7 +57,11 @@ const nav = [
         <a class="brand" href="/" aria-label="Guess How Many? Home">
           <img src="/logo.svg" alt="" width="1414" height="259" />
         </a>
-        <nav aria-label="Main">
+        <!-- Phones: the nav folds into this menu button -->
+        <md-icon-button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav">
+          <md-icon>menu</md-icon>
+        </md-icon-button>
+        <nav aria-label="Main" id="main-nav">
           {nav.map((item) =>
             item.href === '/play' ? (
               // Play is the call to action: a bright blue pill, like "Play now" in the home ticker.
@@ -89,6 +93,31 @@ const nav = [
 
     <script>
       import '../lib/material';
+
+      // Hamburger menu (phones only; on wider screens the nav is always shown).
+      const header = document.querySelector('.app-bar')!;
+      const toggle = document.querySelector<HTMLElement>('#menu-toggle')!;
+      const icon = toggle.querySelector('md-icon')!;
+      const setOpen = (open: boolean) => {
+        header.classList.toggle('menu-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+        icon.textContent = open ? 'close' : 'menu';
+      };
+      toggle.addEventListener('click', () => setOpen(!header.classList.contains('menu-open')));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && header.classList.contains('menu-open')) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+      // Close after picking a link, or when tapping outside the bar.
+      document.querySelector('#main-nav')!.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('[href]')) setOpen(false);
+      });
+      document.addEventListener('click', (e) => {
+        if (!header.contains(e.target as Node)) setOpen(false);
+      });
     </script>
   </body>
 </html>
