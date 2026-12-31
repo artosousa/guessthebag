@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+
+const rules = [
+  {
+    icon: 'calendar_month',
+    title: 'A new bag every Monday.',
+    text: 'Marcus posts a photo of his duffel bag stuffed with Beanie Babies and sets the number to guess.',
+  },
+  {
+    icon: 'touch_app',
+    title: 'Pick your number.',
+    text: 'Choose one number from 1 to 100 on the board. Once a number is taken, nobody else can pick it.',
+  },
+  {
+    icon: 'emoji_events',
+    title: 'Closest guess wins.',
+    text: 'The winner is the person closest to the actual count without going over.',
+  },
+  {
+    icon: 'help',
+    title: 'No one under the count?',
+    text: 'If every guess is over the actual count, the win goes to whoever guessed closest, even if they went over.',
+  },
+];
+---
+<Base title="How to Play | Guess how many" description="A new bag every Monday. Pick a number from 1 to 100. Closest without going over wins.">
+  <section class="container rules-page" aria-labelledby="rules-title">
+    <h1 class="section-title" id="rules-title">How to Play</h1>
+
+    <ol class="rules">
+      {rules.map((rule) => (
+        <li class="rule">
+          <span class="rule-icon" aria-hidden="true"><md-icon>{rule.icon}</md-icon></span>
+          <div>
+            <h2 class="rule-title">{rule.title}</h2>
+            <p>{rule.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <div class="rules-end">
+      <p class="rules-sign-off">A new round opens every Monday. Good luck!</p>
+      <md-filled-button class="cta-big" href="/play" trailing-icon>
+        <md-icon slot="icon">arrow_forward</md-icon>Pick your number
+      </md-filled-button>
+    </div>
+  </section>
+</Base>

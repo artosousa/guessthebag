@@ -19,10 +19,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(image, Astro.site).href;
 
 const nav = [
-  { href: '/', label: 'Play' },
+  { href: '/play', label: 'Play Now' },
   { href: '/story', label: "Marcus's story" },
   { href: '/winners', label: 'Winners' },
-  { href: '/rules', label: 'Rules' },
+  { href: '/rules', label: 'How to play' },
 ];
 ---
 <!doctype html>
@@ -41,6 +41,7 @@ const nav = [
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -53,19 +54,24 @@ const nav = [
   <body>
     <header class="app-bar">
       <div class="container">
-        <a class="brand" href="/">
-          <md-icon aria-hidden="true">pets</md-icon>
-          Guess the Bag
+        <a class="brand" href="/" aria-label="Guess How Many? Home">
+          <img src="/logo.svg" alt="" width="1414" height="259" />
         </a>
         <nav aria-label="Main">
           {nav.map((item) =>
-            item.href === path ? (
+            item.href === '/play' ? (
+              // Play is the call to action: a bright blue pill, like "Play now" in the home ticker.
+              <md-filled-button class="nav-play" href={item.href} aria-current={item.href === path ? 'page' : undefined} trailing-icon>
+                <md-icon slot="icon">arrow_forward</md-icon>{item.label}
+              </md-filled-button>
+            ) : item.href === path ? (
               <md-filled-tonal-button href={item.href} aria-current="page">{item.label}</md-filled-tonal-button>
             ) : (
               <md-text-button href={item.href}>{item.label}</md-text-button>
             )
           )}
         </nav>
+        <slot name="bar" />
       </div>
     </header>
 
@@ -75,7 +81,7 @@ const nav = [
 
     <footer class="site-footer">
       <div class="container">
-        <p>Made for Marcus by the Monday night crew. Prizes courtesy of MLSE.</p>
+        <p>Made with love by Marcus's teammates. <md-icon aria-hidden="true">favorite</md-icon></p>
       </div>
     </footer>
 

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Admin | Guess the Bag">
+<Base title="Admin | Guess how many">
   <meta slot="head" name="robots" content="noindex" />
 
   <section class="container admin">
@@ -49,10 +49,30 @@ import Base from '../layouts/Base.astro';
           </div>
 
           <div class="actions">
+            <md-outlined-button id="btn-edit"><md-icon slot="icon">edit</md-icon>Edit round</md-outlined-button>
             <md-outlined-button id="btn-close"><md-icon slot="icon">lock</md-icon>Close guessing now</md-outlined-button>
             <md-filled-button id="btn-reveal"><md-icon slot="icon">celebration</md-icon>Reveal &amp; pick winner</md-filled-button>
             <md-text-button id="btn-csv"><md-icon slot="icon">download</md-icon>Export CSV</md-text-button>
           </div>
+
+          <form id="edit-form" class="stack edit-form" aria-labelledby="edit-heading" hidden>
+            <h3 class="md-typescale-title-medium" id="edit-heading">Edit this round</h3>
+            <div class="form-grid">
+              <md-outlined-text-field id="edit-title" name="title" label="Round title" required maxlength="80"></md-outlined-text-field>
+              <md-outlined-text-field id="edit-answer" name="answer" label="Secret count (1–100)" type="number" min="1" max="100" required></md-outlined-text-field>
+              <md-outlined-text-field id="edit-prize" class="full" name="prize" label="Prize" required maxlength="200"></md-outlined-text-field>
+              <md-outlined-text-field id="edit-closes" name="closesAt" label="Guessing closes" type="datetime-local" required supporting-text="Changing this doesn't reopen a closed round"></md-outlined-text-field>
+              <label class="file-field">
+                <span>Replace photo (optional)</span>
+                <input id="edit-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+              </label>
+            </div>
+            <div class="edit-actions">
+              <md-filled-button id="edit-submit" type="submit"><md-icon slot="icon">save</md-icon>Save changes</md-filled-button>
+              <md-text-button id="edit-cancel" type="button">Cancel</md-text-button>
+            </div>
+            <p id="edit-msg" role="status"></p>
+          </form>
 
           <div id="winner-box" class="card winner-box" hidden></div>
 

@@ -1,0 +1,43 @@
+---
+// The Wendel Clark message, set in src/story/marcus.md. Used on the home and story pages.
+import { frontmatter } from '../story/marcus.md';
+
+const { youtubeId, videoTitle, vertical = false, videoSrc, videoPoster } = frontmatter as {
+  youtubeId?: string;
+  videoTitle: string;
+  vertical?: boolean;    // true for vertical video such as YouTube Shorts (9:16)
+  videoSrc?: string;     // self-hosted MP4 in public/, e.g. /story/wendel-clark.mp4. Wins over youtubeId.
+  videoPoster?: string;  // optional still image shown before play
+};
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+<figure class:list={['card', 'video', { vertical }, className]}>
+  <div class="video-frame">
+    {videoSrc ? (
+      <video
+        src={videoSrc}
+        poster={videoPoster}
+        aria-label={videoTitle}
+        controls
+        playsinline
+        preload="metadata"
+        controlslist="nodownload noplaybackrate"
+        disablepictureinpicture
+      ></video>
+    ) : youtubeId && (
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`}
+        title={videoTitle}
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      ></iframe>
+    )}
+  </div>
+  <figcaption class="muted">{videoTitle}</figcaption>
+</figure>

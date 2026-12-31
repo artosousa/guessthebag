@@ -2,7 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import type { MdDialog } from '@material/web/dialog/dialog.js';
 import type { MdOutlinedTextField } from '@material/web/textfield/outlined-text-field.js';
 import { supabase } from '../lib/supabase';
-import { formatDateTime, nextMondayEvening } from '../lib/format';
+import { formatDateTime, nextMondayEvening, toDateTimeLocal } from '../lib/format';
 import { $, resizeImage, showSnackbar } from '../lib/ui';
 import type { AdminGuess, Round } from '../lib/types';
 
@@ -28,12 +28,22 @@ const guessRows = $('#guess-rows');
 const winnerBox = $('#winner-box');
 const btnClose = $<Button>('#btn-close');
 const btnReveal = $<Button>('#btn-reveal');
+const btnEdit = $<Button>('#btn-edit');
+const editForm = $<HTMLFormElement>('#edit-form');
+const editTitle = $<MdOutlinedTextField>('#edit-title');
+const editPrize = $<MdOutlinedTextField>('#edit-prize');
+const editAnswer = $<MdOutlinedTextField>('#edit-answer');
+const editCloses = $<MdOutlinedTextField>('#edit-closes');
+const editPhoto = $<HTMLInputElement>('#edit-photo');
+const editSubmit = $<Button>('#edit-submit');
+const editMsg = $('#edit-msg');
 
 const confirmDialog = $<MdDialog>('#confirm-dialog');
 
 // ---------- State ----------
 let current: Round | null = null;
 let guesses: AdminGuess[] = [];
+let currentAnswer: number | null = null;
 let routedUserId: string | null | undefined;
 
 function show(view: keyof typeof views): void {
@@ -139,10 +149,13 @@ async function loadDashboard(): Promise<void> {
   $('#cur-prize').textContent = current.prize;
   $('#cur-closes').textContent = formatDateTime(current.closes_at);
   $('#cur-status').textContent = current.status;
-  $('#cur-answer').textContent = String(secretRes.data?.answer ?? 'not set');
+  currentAnswer = secretRes.data?.answer ?? null;
+  $('#cur-answer').textContent = String(currentAnswer ?? 'not set');
   $('#cur-entries').textContent = `${guesses.length} of 100`;
 
   btnClose.disabled = current.status !== 'open';
+  // A different round than the one being edited: drop the open form.
+  if (editForm.dataset.roundId !== String(current.id)) editForm.hidden = true;
   btnReveal.disabled = current.status === 'revealed';
 
   renderWinner();
@@ -159,12 +172,12 @@ function renderWinner(): void {
   const p = document.createElement('p');
 
   if (!winner) {
-    p.textContent = `Count was ${current.revealed_count}. Everyone went over: no winner this week.`;
+    p.textContent = `Count was ${current.revealed_count}. Nobody guessed: no winner this week.`;
     winnerBox.append(p);
   } else {
     p.textContent = `Count was ${current.revealed_count}. Winner: ${winner.first_name} with #${winner.number} (${winner.email}).`;
     const mail = document.createElement('a');
-    mail.href = `mailto:${encodeURIComponent(winner.email)}?subject=${encodeURIComponent('You won Guess the Bag!')}`;
+    mail.href = `mailto:${encodeURIComponent(winner.email)}?subject=${encodeURIComponent('You won Guess how many!')}`;
     mail.textContent = 'Email the winner';
     winnerBox.append(p, mail);
   }
@@ -257,6 +270,99 @@ $('#btn-csv').addEventListener('click', () => {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
+// ---------- Photo upload (create and edit) ----------
+/** Resizes the photo, uploads it to the bag-photos bucket and returns its public URL. */
+async function uploadPhoto(file: File): Promise<string> {
+  const blob = await resizeImage(file);
+  const path = `round-${Date.now()}.jpg`;
+  const upload = await supabase.storage
+    .from('bag-photos')
+    .upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+  if (upload.error) throw upload.error;
+  return supabase.storage.from('bag-photos').getPublicUrl(path).data.publicUrl;
+}
+
+// ---------- Edit round ----------
+btnEdit.addEventListener('click', () => {
+  if (!current) return;
+  const revealed = current.status === 'revealed';
+  editForm.dataset.roundId = String(current.id);
+  editTitle.value = current.title;
+  editPrize.value = current.prize;
+  editCloses.value = toDateTimeLocal(current.closes_at);
+  editAnswer.value = currentAnswer === null ? '' : String(currentAnswer);
+  // After the reveal the winner is already picked from this count, so lock it.
+  editAnswer.disabled = revealed;
+  editAnswer.supportingText = revealed ? 'Locked after the reveal' : 'Never shown until you reveal';
+  editPhoto.value = '';
+  editMsg.textContent = '';
+  editForm.hidden = false;
+  editTitle.focus();
+});
+
+$('#edit-cancel').addEventListener('click', () => {
+  editForm.hidden = true;
+});
+
+editForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!current) return;
+  const round = current;
+  const revealed = round.status === 'revealed';
+
+  const closesAt = new Date(editCloses.value);
+  const answer = Number(editAnswer.value);
+  if (Number.isNaN(closesAt.getTime())) {
+    editMsg.textContent = 'Pick a closing date and time.';
+    return;
+  }
+  if (!revealed && !(Number.isInteger(answer) && answer >= 1 && answer <= 100)) {
+    editMsg.textContent = 'The secret count must be a whole number from 1 to 100.';
+    return;
+  }
+
+  editSubmit.disabled = true;
+  try {
+    const changes: Partial<Round> = {
+      title: editTitle.value.trim(),
+      prize: editPrize.value.trim(),
+      closes_at: closesAt.toISOString(),
+    };
+
+    const file = editPhoto.files?.[0];
+    if (file) {
+      editMsg.textContent = 'Uploading photo…';
+      changes.photo_url = await uploadPhoto(file);
+    }
+
+    editMsg.textContent = 'Saving…';
+    // .select() returns the updated rows, so a silent no-op (for example an
+    // expired session that RLS filters out) shows up as an empty array.
+    const { data, error } = await supabase.from('rounds').update(changes).eq('id', round.id).select('id');
+    if (error) throw error;
+    if (!data?.length) throw new Error('Nothing was saved. Try signing out and back in.');
+
+    if (!revealed && answer !== currentAnswer) {
+      const secret = await supabase
+        .from('round_secrets')
+        .update({ answer })
+        .eq('round_id', round.id)
+        .select('round_id');
+      if (secret.error) throw secret.error;
+      if (!secret.data?.length) throw new Error('The round was saved, but the secret count was not.');
+    }
+
+    editForm.hidden = true;
+    editMsg.textContent = '';
+    showSnackbar('Round updated');
+    await loadDashboard();
+  } catch (err) {
+    editMsg.textContent = `Could not save: ${(err as Error).message}`;
+  } finally {
+    editSubmit.disabled = false;
+  }
+});
+
 // ---------- Create round ----------
 closesAtField.value = nextMondayEvening();
 
@@ -276,14 +382,7 @@ createForm.addEventListener('submit', async (event) => {
   createMsg.textContent = 'Uploading photo…';
 
   try {
-    const blob = await resizeImage(file);
-    const path = `round-${Date.now()}.jpg`;
-    const upload = await supabase.storage
-      .from('bag-photos')
-      .upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
-    if (upload.error) throw upload.error;
-
-    const { data: pub } = supabase.storage.from('bag-photos').getPublicUrl(path);
+    const photoUrl = await uploadPhoto(file);
 
     createMsg.textContent = 'Creating round…';
     const { error } = await supabase.rpc('create_round', {
@@ -292,7 +391,7 @@ createForm.addEventListener('submit', async (event) => {
       // datetime-local has no zone; new Date() reads it as local time.
       p_closes_at: new Date(String(form.get('closesAt'))).toISOString(),
       p_answer: Number(form.get('answer')),
-      p_photo_url: pub.publicUrl,
+      p_photo_url: photoUrl,
     });
     if (error) throw error;
 

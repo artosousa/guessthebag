@@ -12,30 +12,50 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, te
   return node;
 }
 
+function fact(icon: string, label: string, value: string): HTMLElement {
+  const row = el('div', 'past-fact');
+  const i = el('md-icon' as keyof HTMLElementTagNameMap, '', icon);
+  i.setAttribute('aria-hidden', 'true');
+  const text = el('div', '');
+  text.append(el('span', 'past-label', label), el('strong', '', value));
+  row.append(i, text);
+  return row;
+}
+
+// textContent only (via el): names, titles and prizes are data, never markup.
 function card(r: PastRound): HTMLElement {
-  const article = el('article', 'card winner-card');
+  const article = el('article', 'card past-card');
 
   if (r.photo_url) {
-    const img = el('img', '');
+    const img = el('img', 'past-photo');
     img.src = r.photo_url;
     img.alt = `The bag for ${r.title}`;
     img.loading = 'lazy';
     article.append(img);
   }
 
-  const body = el('div', 'body');
+  const body = el('div', 'past-body');
   body.append(
-    el('span', 'md-typescale-label-large muted', `${r.title} · ${formatShortDate(r.closes_at)}`),
-    el('strong', 'md-typescale-title-large', `${r.revealed_count} in the bag`),
+    el('span', 'past-title', r.title),
+    el(
+      'strong',
+      'past-winner',
+      r.winner_first_name ?? 'No winner',
+    ),
     el(
       'p',
-      '',
-      r.winner_first_name
-        ? `${r.winner_first_name} won with ${r.winner_number}.`
-        : 'Everyone went over. Prize rolled over.',
+      'muted',
+      r.winner_first_name ? `Won with a guess of ${r.winner_number}` : 'Nobody guessed. Prize carried over.',
     ),
-    el('p', 'muted', `Prize: ${r.prize} · ${r.entries} guesses`),
   );
+
+  const facts = el('div', 'past-facts');
+  facts.append(
+    fact('pets', 'Beanie Babies', String(r.revealed_count)),
+    fact('redeem', 'Prize', r.prize),
+    fact('event', 'Date', formatShortDate(r.closes_at)),
+  );
+  body.append(facts);
   article.append(body);
   return article;
 }

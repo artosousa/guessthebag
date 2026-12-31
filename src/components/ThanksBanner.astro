@@ -1,0 +1,9 @@
+---
+// Navy thank-you banner with the Wendel Clark video. Copy lives in src/story/marcus.md.
+import StoryVideo from './StoryVideo.astro';
+import { thanks } from '../lib/story';
+---
+<section class="thanks" aria-labelledby={thanks.id}>
+  <StoryVideo />
+  <div class="thanks-body" set:html={thanks.html} />
+</section>

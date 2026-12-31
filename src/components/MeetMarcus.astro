@@ -1,0 +1,15 @@
+---
+// White "Meet Marcus" story card. Copy and photo live in src/story/marcus.md.
+import { meet, story } from '../lib/story';
+
+const { photo, photoAlt = '' } = story;
+---
+<section class:list={['card meet-card', { 'has-photo': photo }]} aria-labelledby={meet.id}>
+  {photo && <img class="meet-photo" src={photo} alt={photoAlt} loading="lazy" />}
+  <div class="meet-body">
+    <div class="prose meet-prose" set:html={meet.html} />
+    <md-filled-button class="cta-big" href="/play" trailing-icon>
+      <md-icon slot="icon">arrow_forward</md-icon>Take a guess for Marcus
+    </md-filled-button>
+  </div>
+</section>

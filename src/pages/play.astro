@@ -1,0 +1,160 @@
+---
+import Base from '../layouts/Base.astro';
+import { PRIZE_SPONSOR } from '../lib/config';
+
+// The state switcher is a preview tool: it only exists under `astro dev`.
+const preview = import.meta.env.DEV;
+---
+<Base title="Play | Guess how many" description="Pick a number from 1 to 100. Closest without going over wins this week's prize.">
+  <!-- Cloudflare Turnstile. render=explicit: we render it ourselves when the dialog opens. -->
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+
+  {preview && (
+    <div slot="bar" class="preview-toggle" id="preview-toggle" role="group" aria-label="Preview state (dev only)">
+      <button type="button" data-preview="live" aria-pressed="true">Live</button>
+      <button type="button" data-preview="open" aria-pressed="false">In progress</button>
+      <button type="button" data-preview="closed" aria-pressed="false">Round closed</button>
+    </div>
+  )}
+
+  <!-- Compact navy band: just the round and the question -->
+  <header class="play-band">
+    <div class="container play-band-inner">
+      <span class="band-chip" id="round-title">Loading this week's bag…</span>
+      <h1 class="band-title" id="hero-title">How many stuffed animals are in Marcus's bag?</h1>
+    </div>
+  </header>
+
+  <section class="container play-main" id="hero" aria-label="This week's round">
+    <!-- Left: the bag, the rule, the prize and the clock (or the winner) -->
+    <aside class="play-side">
+      <div class="card side-card">
+        <div class="side-photo">
+          <img id="round-photo" alt="This week's bag of stuffed animals" hidden />
+          <md-circular-progress id="photo-loading" indeterminate aria-label="Loading photo"></md-circular-progress>
+        </div>
+
+        <div class="side-body" id="hero-play">
+          <p class="side-rule">Closest <strong>without going over</strong> wins this week's prize.</p>
+          <div class="prize-pill">
+            <md-icon aria-hidden="true">redeem</md-icon>
+            <div>
+              <span class="pill-label">This week's prize</span>
+              <strong id="round-prize">…</strong>
+              {PRIZE_SPONSOR && <span class="pill-sponsor">Courtesy of {PRIZE_SPONSOR}</span>}
+            </div>
+          </div>
+          <p class="status-strip" id="countdown" aria-live="polite"></p>
+        </div>
+
+        <!-- Shown instead once a round is revealed -->
+        <div class="side-body complete" id="complete" hidden>
+          <span class="confetti-bits" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="trophy-badge"><md-icon aria-hidden="true">emoji_events</md-icon>Round Complete!</span>
+
+          <div class="winner-block" id="winner-card">
+            <span class="pill-label" id="winner-badge">Winner</span>
+            <strong class="winner-name" id="winner-name"></strong>
+            <p class="winner-detail" id="winner-detail"></p>
+            <p class="winner-msg" id="winner-msg"></p>
+          </div>
+
+          <div class="prize-pill">
+            <md-icon aria-hidden="true">redeem</md-icon>
+            <div>
+              <span class="pill-label">Prize won</span>
+              <strong id="complete-prize"></strong>
+              <span class="pill-sponsor" id="complete-sponsor" hidden></span>
+            </div>
+          </div>
+
+          <p class="status-strip" id="next-card">
+            <span id="next-label">Next round opens in</span>
+            <strong id="next-countdown"></strong>
+            <span class="muted" id="next-when"></span>
+          </p>
+
+          <div class="complete-actions">
+            <md-filled-button class="cta-bright" id="next-round" trailing-icon>
+              <md-icon slot="icon">arrow_forward</md-icon>Next round
+            </md-filled-button>
+            <md-text-button href="/winners">View round results</md-text-button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right: the board -->
+    <div class="play-board" id="board-section">
+      <div class="board-head">
+        <h2 class="board-title" id="board-title">Pick your number</h2>
+        <p class="board-stats" id="board-stats" aria-live="polite"></p>
+        <div class="legend" aria-hidden="true">
+          <span><i class="swatch"></i>Open</span>
+          <span><i class="swatch taken"></i>Taken</span>
+          <span><i class="swatch winner"></i>Winner</span>
+        </div>
+      </div>
+      <div class="grid" id="grid" role="group" aria-labelledby="board-title"></div>
+    </div>
+  </section>
+
+  <section class="container" id="no-round" hidden>
+    <div class="card stack">
+      <h2 class="md-typescale-headline-small">No bag this week yet</h2>
+      <p>The next round opens after Monday's game. Check back soon, or read <a href="/story">Marcus's story</a>.</p>
+    </div>
+  </section>
+
+  <!-- Reserve dialog -->
+  <md-dialog id="reserve-dialog" aria-label="Reserve a number">
+    <div slot="headline">Reserve #<span id="dialog-number"></span></div>
+    <form slot="content" id="reserve-form" class="dialog-form">
+      <p class="md-typescale-body-medium">Your number is locked in the moment you press Reserve.</p>
+      <md-outlined-text-field
+        id="first-name" name="firstName" label="First name"
+        required maxlength="40" autocomplete="given-name"></md-outlined-text-field>
+      <md-outlined-text-field
+        id="email" name="email" label="Email" type="email"
+        required autocomplete="email"
+        supporting-text="Only used to contact you if you win."></md-outlined-text-field>
+      <label class="consent">
+        <md-checkbox id="consent" name="consent" required touch-target="wrapper"></md-checkbox>
+        <span>I agree to be emailed if I win. My email won't be shown or shared.</span>
+      </label>
+      <div class="hp" aria-hidden="true">
+        <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+      <div id="turnstile"></div>
+      <p class="form-error md-typescale-body-medium" id="form-error" role="alert" hidden></p>
+    </form>
+    <div slot="actions">
+      <md-text-button id="reserve-cancel" type="button">Cancel</md-text-button>
+      <md-filled-button id="reserve-submit" form="reserve-form" type="submit">Reserve</md-filled-button>
+    </div>
+  </md-dialog>
+
+  <!-- Success: opened only after /api/reserve confirms a guess -->
+  <md-dialog id="success-dialog" aria-labelledby="success-title">
+    <div slot="content" class="success-card" id="success-card">
+      <span class="success-check" aria-hidden="true"><md-icon>check</md-icon></span>
+      <h2 class="success-title" id="success-title">Your guess is in!</h2>
+      <p class="success-number">You picked <strong>#<span id="success-number"></span></strong></p>
+      <p>Thanks for playing. Marcus's bag just got a little more competitive.</p>
+      <md-outlined-button class="share-team" id="share-team"><md-icon slot="icon">share</md-icon>Share with your team</md-outlined-button>
+      <p class="share-text"><md-icon aria-hidden="true">content_copy</md-icon><span id="share-text"></span></p>
+      <div class="share-row" aria-label="More ways to share">
+        <md-text-button id="share-sms"><md-icon slot="icon">sms</md-icon>Text</md-text-button>
+        <md-text-button id="share-whatsapp" target="_blank"><md-icon slot="icon">chat</md-icon>WhatsApp</md-text-button>
+        <md-text-button id="share-facebook" target="_blank"><md-icon slot="icon">public</md-icon>Facebook</md-text-button>
+      </div>
+    </div>
+    <div slot="actions">
+      <md-text-button id="success-close">Done</md-text-button>
+    </div>
+  </md-dialog>
+
+  <script>
+    import '../scripts/play';
+  </script>
+</Base>

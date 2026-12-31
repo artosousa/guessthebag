@@ -1,27 +1,50 @@
 ---
 title: "Marcus's story"
-youtubeId: "WVNoSUbv25EPIO5X"
+# Photo of Marcus in his goalie gear, shown beside the story on the home page.
+# A hosted URL or a file in public/story/, e.g. "/story/marcus.jpg". Leave empty to hide.
+photo: ""
+photoAlt: "Marcus in his goalie gear"
+youtubeId: "GohAYw5AZ1o"
 videoTitle: "A message for Marcus from Wendel Clark"
+vertical: true
+# To self-host (no YouTube title or channel shown), put the MP4 in
+# public/story/ and set videoSrc to its path. It replaces the YouTube embed.
+videoSrc: "/story/wendel-clark.mp4"
 ---
 
-Every Monday night, after the final buzzer, Marcus would walk into the
-dressing room with a bag full of stuffed animals. Everyone took a guess at
-how many were inside. One rule: no two people could pick the same number.
-
 <!--
-  Write the rest with Marcus, in his words where you can. Prompts:
-  - How did the bag start? Who was the first winner?
-  - What does Monday night hockey mean to him?
-  - What would he like people to know right now?
-  - How can people support him or his family (if he wants to share)?
+  Shown on both the home page and /story. Keep the two headings: the home page
+  puts the first section in the white story card and the second in the navy
+  thank-you banner beside the Wendel Clark video.
 -->
 
-## Why this site exists
+## Meet Marcus
 
-Marcus can't lace up with us right now, so we brought the bag online. Pick a
-number, send the link to the team, and leave him a note the next time you see
-him. A new bag goes up every week.
+Marcus is a goalie, a die-hard Leafs and Marlies fan, and the heart of our coed
+beer league team.
 
-![Marcus and the bag](/story/bag.png)
+He guards the crease in game-worn Dennis Hildeby pads and mask. Every game, a
+Carlton the Bear Beanie Baby sits up in the netting as his good luck charm. And
+after the final buzzer, out came the duffel bag. It was full of Beanie Babies,
+and nobody left without taking a guess.
 
-> Add a favourite quote from Marcus here.
+<p class="story-callout">In the spring of 2026, Marcus was diagnosed with a brain tumour. He's in treatment now and can't play, and he misses it: the hockey, the room, and the people in it.</p>
+
+He can't get to the rink right now, so we're bringing the game to him. Guess the
+Bag keeps his post-game tradition going and keeps him connected to the league
+from home.
+
+Every guess is someone new in the room with him. You don't have to know Marcus
+to play. You just have to guess.
+
+## Thank you, MLSE and the Maple Leafs
+
+When MLSE heard Marcus's story, they took the time to reach out to one of their
+biggest fans. Leafs legend Wendel Clark recorded a video for Marcus with some
+inspiring words, and a signed jersey from his favourite player came along with
+it. MLSE is supporting the prizes for this game, too.
+
+For a lifelong Leafs fan in the middle of treatment, hearing from his team meant
+the world. To everyone at MLSE and the Toronto Maple Leafs who made it happen:
+thank you. You gave Marcus something to smile about, and you gave the rest of us
+another reason to keep the game going.

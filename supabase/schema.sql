@@ -1,5 +1,5 @@
 -- =====================================================================
--- Guess the Bag: database schema
+-- Guess how many: database schema
 -- Run once in Supabase: SQL Editor -> New query -> paste -> Run.
 -- =====================================================================
 
@@ -267,7 +267,8 @@ begin
 end;
 $$;
 
--- 6e. Reveal: closest WITHOUT going over wins (admin only).
+-- 6e. Reveal (admin only): closest WITHOUT going over wins. If every guess
+--     went over, the closest guess wins anyway. No winner only if nobody guessed.
 create or replace function public.reveal_round(p_round_id bigint)
 returns jsonb
 language plpgsql
@@ -290,12 +291,13 @@ begin
     raise exception 'Round % has no secret count', p_round_id;
   end if;
 
-  -- Numbers are unique per round, so "highest guess <= answer" is never a tie.
+  -- Guesses at or under the count come first, closest first. If there are
+  -- none, the lowest guess over the count is the closest. Numbers are unique
+  -- per round, so there is never a tie.
   select g.* into v_winner
   from public.guesses g
   where g.round_id = p_round_id
-    and g.number <= v_answer
-  order by g.number desc
+  order by (g.number > v_answer), abs(g.number - v_answer)
   limit 1;
 
   update public.rounds
@@ -361,6 +363,13 @@ create policy "Admins upload bag photos"
   on storage.objects for insert
   to authenticated
   with check (bucket_id = 'bag-photos' and (select public.is_admin()));
+
+-- Storage reads the new row back after an upload, so INSERT also needs a
+-- SELECT policy. The bucket is public, so visitors don't need this.
+create policy "Admins read bag photos"
+  on storage.objects for select
+  to authenticated
+  using (bucket_id = 'bag-photos' and (select public.is_admin()));
 
 create policy "Admins update bag photos"
   on storage.objects for update
