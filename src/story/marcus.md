@@ -1,8 +1,10 @@
 ---
 title: "Marcus's story"
-# Photo of Marcus in his goalie gear, shown above the "Meet Marcus" title.
-# A hosted URL or a file in public/story/, e.g. "/story/marcus.png". Leave empty to hide.
-photo: "/story/marcus.png"
+# Two transparent layers shown above the "Meet Marcus" title: the empty net, and
+# Marcus, who slides across it. Both must share the same canvas size (1400x950) so
+# they line up. Hosted URLs or files in public/story/. Leave either empty to hide.
+netPhoto: "/story/marcus-net.webp"
+goaliePhoto: "/story/marcus-goalie.webp"
 photoAlt: "Marcus in his goalie gear, down in the crease in front of the net"
 youtubeId: "GohAYw5AZ1o"
 videoTitle: "A message for Marcus from Wendel Clark"

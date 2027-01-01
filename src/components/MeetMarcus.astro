@@ -1,15 +1,71 @@
 ---
-// White "Meet Marcus" story card. Copy and photo live in src/story/marcus.md.
+// White "Meet Marcus" story card. Copy and photos live in src/story/marcus.md.
+// The net stays put; scrolling down slides Marcus from the right post to the
+// left one, scrolling up slides him back (styles under .meet-scene in global.css).
 import { meet, story } from '../lib/story';
 
-const { photo, photoAlt = '' } = story;
+const { netPhoto, goaliePhoto, photoAlt = '' } = story;
 ---
 <section class="card meet-card" aria-labelledby={meet.id}>
   <div class="meet-body">
-    {photo && <img class="meet-photo" src={photo} alt={photoAlt} width="1400" height="950" loading="lazy" />}
+    {netPhoto && goaliePhoto && (
+      <div class="meet-scene" role="img" aria-label={photoAlt}>
+        <img class="meet-net" src={netPhoto} alt="" width="1400" height="950" />
+        <img class="meet-goalie" src={goaliePhoto} alt="" width="1400" height="950" />
+      </div>
+    )}
     <div class="prose meet-prose" set:html={meet.html} />
     <md-filled-button class="cta-big" href="/play" trailing-icon>
       <md-icon slot="icon">arrow_forward</md-icon>Take a guess for Marcus
     </md-filled-button>
   </div>
 </section>
+
+<script>
+  const scene = document.querySelector<HTMLElement>('.meet-scene');
+
+  if (scene && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const HEADER = 64; // sticky app bar
+    const SLIDE = 0.35; // scroll needed for the full slide, in screen heights. Lower = faster.
+    const GLIDE_MS = 80; // how long he coasts after the scroll. Higher = more slippery.
+
+    let slide = -1; // where he is: 0 = right post, 1 = left post, -1 = not placed yet
+    let frame = 0;
+    let last = 0;
+
+    /** Where the scroll position says he should be, from 0 to 1. */
+    const target = () => {
+      const { top, bottom } = scene.getBoundingClientRect();
+      const netTop = top + scrollY - HEADER; // scroll at which the net reaches the header
+      // Starts just after the whole net is in view (or, on short screens, fills it).
+      // Never before the top of the page, so he always begins at the right post.
+      const start = Math.max(0, Math.min(bottom + scrollY - innerHeight * 0.92, netTop));
+      // Done by the time the net reaches the header, where there's room for that.
+      const distance = Math.min(innerHeight * SLIDE, Math.max(160, netTop - start));
+      return Math.min(1, Math.max(0, (scrollY - start) / distance));
+    };
+
+    const step = (now: number) => {
+      const goal = target();
+      const ease = 1 - Math.exp(-Math.max(0, now - last) / GLIDE_MS);
+      last = now;
+      slide = slide < 0 || Math.abs(goal - slide) < 0.001 ? goal : slide + (goal - slide) * ease;
+      scene.style.setProperty('--slide', slide.toFixed(4));
+      frame = slide === goal ? 0 : requestAnimationFrame(step);
+    };
+
+    const update = () => {
+      if (frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(step);
+    };
+
+    // Only follow the scroll while the net is on screen.
+    new IntersectionObserver(([entry]) => {
+      const listen = entry.isIntersecting ? addEventListener : removeEventListener;
+      listen('scroll', update);
+      listen('resize', update);
+      update();
+    }).observe(scene);
+  }
+</script>

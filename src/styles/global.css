@@ -897,11 +897,32 @@ html { scroll-behavior: smooth; }
     box-shadow: var(--gtb-shadow);
 }
 
-/* Transparent cut-out, sits directly on the white card */
-.meet-photo {
+/* Two transparent cut-outs stacked on the white card: the net, then Marcus */
+.meet-scene {
+    position: relative;
+    width: 100%;
+}
+
+.meet-net,
+.meet-goalie {
     display: block;
     width: 100%;
     height: auto;
+}
+
+.meet-goalie {
+    position: absolute;
+    inset: 0;
+}
+
+/* --slide runs from 0 (right post) to 1 (left post) and is set from the scroll
+   position in MeetMarcus.astro. Without JS or with reduced motion he's at the left post. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .meet-goalie {
+        --away: calc(1 - var(--slide, 0));
+        /* The y offset follows the slope of the goal line in the photo */
+        translate: calc(23% * var(--away)) calc(-2.2% * var(--away));
+    }
 }
 
 .meet-body {
