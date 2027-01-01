@@ -897,20 +897,11 @@ html { scroll-behavior: smooth; }
     box-shadow: var(--gtb-shadow);
 }
 
+/* Transparent cut-out, sits directly on the white card */
 .meet-photo {
+    display: block;
     width: 100%;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    border-radius: 16px;
-    background: var(--md-sys-color-surface-container-high);
-}
-
-@media (min-width: 860px) {
-    .meet-card.has-photo {
-        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-        align-items: start;
-    }
-    .meet-card.has-photo .meet-photo { position: sticky; top: 88px; }
+    height: auto;
 }
 
 .meet-body {
@@ -918,9 +909,8 @@ html { scroll-behavior: smooth; }
     gap: 28px;
     justify-items: start;
     max-width: 68ch;
+    margin-inline: auto;
 }
-
-.meet-card:not(.has-photo) .meet-body { margin-inline: auto; }
 
 .meet-prose { font-size: 17px; line-height: 1.7; }
 

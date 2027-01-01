@@ -4,9 +4,9 @@ import { meet, story } from '../lib/story';
 
 const { photo, photoAlt = '' } = story;
 ---
-<section class:list={['card meet-card', { 'has-photo': photo }]} aria-labelledby={meet.id}>
-  {photo && <img class="meet-photo" src={photo} alt={photoAlt} loading="lazy" />}
+<section class="card meet-card" aria-labelledby={meet.id}>
   <div class="meet-body">
+    {photo && <img class="meet-photo" src={photo} alt={photoAlt} width="1400" height="950" loading="lazy" />}
     <div class="prose meet-prose" set:html={meet.html} />
     <md-filled-button class="cta-big" href="/play" trailing-icon>
       <md-icon slot="icon">arrow_forward</md-icon>Take a guess for Marcus

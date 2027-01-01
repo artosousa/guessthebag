@@ -1,9 +1,9 @@
 ---
 title: "Marcus's story"
-# Photo of Marcus in his goalie gear, shown beside the story on the home page.
-# A hosted URL or a file in public/story/, e.g. "/story/marcus.jpg". Leave empty to hide.
-photo: ""
-photoAlt: "Marcus in his goalie gear"
+# Photo of Marcus in his goalie gear, shown above the "Meet Marcus" title.
+# A hosted URL or a file in public/story/, e.g. "/story/marcus.png". Leave empty to hide.
+photo: "/story/marcus.png"
+photoAlt: "Marcus in his goalie gear, down in the crease in front of the net"
 youtubeId: "GohAYw5AZ1o"
 videoTitle: "A message for Marcus from Wendel Clark"
 vertical: true
